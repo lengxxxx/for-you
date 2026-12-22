@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Something to tell you</title>
+<meta name="claude:search" content="A playful love confession page. The words 'I like you' appear line by line, then the reader chooses I'm in or I'm out, but the I'm out button runs away whenever you try to press it. An orange cat on a red hill reacts to each try. After I'm in, you pick a reply and copy it. Also known as a confession page with an impossible No button.">
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&family=Kantumruy+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#ffb8c6;--ink:#4a0d24;--hill:#e23a45;--sun:#ffd447;--paper:#fffafa}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--hill)}
+body{margin:0;background:var(--sky);color:var(--ink);font:500 17px/1.5 Grandstander,"Kantumruy Pro",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(34px,8vw,52px);line-height:1.05;font-weight:800;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:700 20px/1 Grandstander,"Kantumruy Pro",system-ui,sans-serif;min-height:52px;padding:14px 30px;border:0;border-radius:999px;cursor:pointer;color:var(--ink);background:var(--paper);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;overflow:hidden;isolation:isolate}
+section{width:min(620px,100%);padding:clamp(28px,7vh,72px) 20px 20px;text-align:center;display:grid;gap:14px;justify-items:center}
+.say{min-height:1.5em;font-size:19px}
+#q{font-size:clamp(46px,13vw,76px)}
+.big{font-size:clamp(21px,5.4vw,27px);font-weight:700;line-height:1.3;text-wrap:balance}
+#q,#l2,#l3,.late{animation:show .7s ease-out .3s backwards}
+#l2{animation-delay:1.8s}#l3{animation-delay:3.6s}.late{animation-delay:5.2s}
+@keyframes show{from{opacity:0;visibility:hidden}}
+.row{display:flex;gap:22px;align-items:center;justify-content:center;margin-top:14px;min-height:96px}
+#yes{background:var(--ink);color:#fff;transition:transform .25s cubic-bezier(.3,1.6,.6,1)}
+.slot{width:124px;height:52px}
+#no{width:124px;height:52px;padding:0;z-index:9}
+#no.run{position:fixed;transition:left .2s ease-out,top .2s ease-out}
+.scene{position:absolute;inset:auto 0 0;height:46%;width:100%;z-index:-2}
+.sun{position:absolute;z-index:-3;width:min(66vw,420px);aspect-ratio:1;border-radius:50%;background:var(--sun);bottom:13%;left:50%;transform:translateX(-50%)}
+.cat{margin-top:auto;width:min(58vw,270px,40vh);display:block;margin-bottom:5vh;flex:none}
+.cat .m{display:none}
+.cat[data-mood="0"] .m0,.cat[data-mood="1"] .m1,.cat[data-mood="2"] .m2,.cat[data-mood="3"] .m3{display:inline}
+.tail{transform-origin:176px 190px;animation:wag 1.6s ease-in-out infinite alternate}
+@keyframes wag{to{transform:rotate(14deg)}}
+.tear{animation:drip 1.1s ease-in infinite}
+@keyframes drip{from{transform:translateY(0)}to{transform:translateY(24px);opacity:0}}
+.picks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.picks button{font-size:17px;padding:12px 20px}
+.picks button[aria-pressed=true]{background:var(--ink);color:#fff}
+.note{background:var(--paper);border-radius:20px;padding:16px 20px;display:grid;gap:12px;justify-items:center;width:100%;user-select:text}
+.note b{font-size:20px;line-height:1.3}
+.note button{background:var(--hill);color:#fff;background:#c4212f;font-size:17px}
+.real{font-size:15px;max-width:44ch}
+.bit{position:absolute;top:-40px;width:26px;z-index:-1;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(320deg)}}
+</style>
+<main>
+  <section id="ask">
+    <h1 id="q">I like you.</h1>
+    <p class="big" id="l2"></p>
+    <p class="big" id="l3"></p>
+    <div class="row late">
+      <button id="yes">I'm in</button>
+      <span class="slot"><button id="no">I'm out</button></span>
+    </div>
+    <p class="say late" id="say" aria-live="polite">Your turn to choose.</p>
+  </section>
+
+  <section id="done" hidden>
+    <h1 id="yay" tabindex="-1" style="outline:0">You're in!</h1>
+    <p class="say">You just made me really happy. Got anything to tell me?</p>
+    <div class="picks" id="picks"></div>
+    <div class="note" id="note" hidden>
+      <b id="msg"></b>
+      <button id="copy">Copy and send it to me</button>
+    </div>
+  </section>
+
+  <svg class="cat" id="cat" data-mood="0" viewBox="0 0 240 230" role="img" aria-label="An orange cat holding a heart">
+    <path class="tail" d="M172 196c42 6 54-26 40-50" fill="none" stroke="#e87a1d" stroke-width="18" stroke-linecap="round"/>
+    <path d="M58 222c-6-60 16-92 62-92s68 32 62 92z" fill="#f7922e"/>
+    <path d="M60 78 54 22c0-6 5-8 10-4l34 28zM180 78l6-56c0-6-5-8-10-4l-34 28z" fill="#f7922e"/>
+    <path d="m67 58-3-24 18 15zM173 58l3-24-18 15z" fill="#ffc9b8"/>
+    <ellipse cx="120" cy="92" rx="70" ry="58" fill="#f7922e"/>
+    <path d="M120 36v20M103 38l3 15M137 38l-3 15" stroke="#c95f0c" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="120" cy="114" rx="30" ry="22" fill="#fff3e4"/>
+    <path d="m113 103h14l-7 8z" fill="#4a0d24"/>
+    <g fill="none" stroke="#4a0d24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <g class="m m0"><path d="M107 116c4 7 13 6 13-1 0 7 9 8 13 1"/></g>
+      <g class="m m1"><path d="M110 122h20"/><path d="m76 70 18-4M164 70l-18-4"/></g>
+      <g class="m m2"><path d="M108 125c6-9 18-9 24 0"/><path d="m74 74 18-10M166 74l-18-10"/></g>
+      <g class="m m3"><path d="M78 92c4-11 18-11 22 0M140 92c4-11 18-11 22 0"/><path d="M106 115h28c-2 18-26 18-28 0z" fill="#e23a45"/></g>
+    </g>
+    <g class="m m0" fill="#4a0d24"><circle cx="89" cy="88" r="9"/><circle cx="151" cy="88" r="9"/><g fill="#fff"><circle cx="92" cy="85" r="3"/><circle cx="154" cy="85" r="3"/></g></g>
+    <g class="m m1" fill="#4a0d24"><circle cx="89" cy="90" r="9"/><circle cx="151" cy="90" r="9"/><g fill="#fff"><circle cx="92" cy="87" r="3"/><circle cx="154" cy="87" r="3"/></g></g>
+    <g class="m m2" fill="#4a0d24"><circle cx="89" cy="92" r="12"/><circle cx="151" cy="92" r="12"/><g fill="#fff"><circle cx="93" cy="87" r="5"/><circle cx="155" cy="87" r="5"/><circle cx="85" cy="97" r="3"/><circle cx="147" cy="97" r="3"/></g><g class="tear" fill="#59b7e8"><path d="M78 104c-7 10-5 15 0 15s7-5 0-15zM162 104c-7 10-5 15 0 15s7-5 0-15z"/></g></g>
+    <g fill="#ff8f7a" opacity=".7"><ellipse cx="68" cy="110" rx="10" ry="6"/><ellipse cx="172" cy="110" rx="10" ry="6"/></g>
+    <path d="M120 212c-44-28-40-58-19-58 10 0 16 7 19 14 3-7 9-14 19-14 21 0 25 30-19 58z" fill="#e23a45" stroke="#4a0d24" stroke-width="4"/>
+    <ellipse cx="84" cy="184" rx="15" ry="12" fill="#fff3e4"/><ellipse cx="156" cy="184" rx="15" ry="12" fill="#fff3e4"/>
+  </svg>
+
+  <div class="sun"></div>
+  <svg class="scene" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 210c180-90 330-70 520 10s460 60 680-60v240H0z" fill="#f2687a"/>
+    <path d="M0 330c220-110 420-150 640-130s400 60 560 130v70H0z" fill="#e23a45"/>
+    <g id="flowers"></g>
+  </svg>
+</main>
+
+<script>
+{
+// ---- Change the words here ----
+const NAME = "";                       // her name, or leave empty
+const LINE1 = "I like you";
+const LINE2 = "I think you know that I like you.";
+const LINE3 = "So either you're in... or you're out.";
+const REPLIES = ["I'm in.", "I like you too.", "I knew it. I'm in.", "I'm in, but let's go slow."];
+const LINES = [
+  "Oops, it slipped.",
+  "Are you sure?",
+  "That button is a little shy.",
+  "Look at the cat's face.",
+  "It has been training for this.",
+  "The other button is standing very still, though.",
+  "You're fast. It's faster."
+];
+// -------------------------------
+
+const $ = id => document.getElementById(id);
+const yes = $("yes"), no = $("no"), cat = $("cat"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+$("q").textContent = LINE1 + (NAME ? ", " + NAME : "") + ".";
+$("l2").textContent = LINE2; $("l3").textContent = LINE3;
+
+$("flowers").innerHTML = [[90,350],[230,300],[330,352],[420,268],[770,262],[860,340],[980,300],[1100,352],[520,350],[690,356]]
+  .map(([x, y]) => `<g transform="translate(${x} ${y})"><g fill="#fffafa"><circle cx="0" cy="-8" r="6"/><circle cx="8" cy="-2" r="6"/><circle cx="5" cy="7" r="6"/><circle cx="-5" cy="7" r="6"/><circle cx="-8" cy="-2" r="6"/></g><circle r="5" fill="#ffd447"/></g>`).join("");
+
+let tries = 0, last = 0;
+function dodge(px, py) {
+  last = performance.now();
+  const w = no.offsetWidth, h = no.offsetHeight, pad = 14;
+  const W = document.documentElement.clientWidth, H = Math.min(innerHeight, 1000);
+  const now = no.getBoundingClientRect();
+  if (!no.classList.contains("run")) {           // lift it out of the row without a jump
+    no.style.left = now.left + "px"; no.style.top = now.top + "px";
+    no.classList.add("run"); no.offsetWidth;
+  }
+  if (px == null) { px = now.left + w / 2; py = now.top + h / 2; }
+  tries++;
+  yes.style.transform = `scale(${Math.min(1 + tries * .1, 1.7)})`;
+  const y = yes.getBoundingClientRect(), gap = 34;
+  let best = null, score = -1;
+  for (let i = 0; i < 40; i++) {
+    const l = pad + Math.random() * (W - w - pad * 2), t = pad + Math.random() * (H - h - pad * 2);
+    if (l < y.right + gap && l + w > y.left - gap && t < y.bottom + gap && t + h > y.top - gap) continue;
+    const d = Math.min(Math.hypot(l + w / 2 - px, t + h / 2 - py), 320) + Math.random() * 90;
+    if (d > score) { score = d; best = [l, t]; }
+  }
+  if (best) { no.style.left = best[0] + "px"; no.style.top = best[1] + "px"; }
+  $("say").textContent = LINES[(tries - 1) % LINES.length];
+  cat.dataset.mood = tries < 3 ? 1 : 2;
+}
+
+// Mouse: it runs before you arrive. Touch: it runs the moment you press.
+addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse" || $("ask").hidden || performance.now() - last < 160) return;
+  const r = no.getBoundingClientRect();
+  const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
+  if (Math.hypot(dx, dy) < 26) dodge(e.clientX, e.clientY);
+});
+no.addEventListener("pointerdown", e => { e.preventDefault(); dodge(e.clientX, e.clientY); });
+no.addEventListener("click", e => { e.preventDefault(); if (performance.now() - last > 400) dodge(); });
+addEventListener("resize", () => { if (no.classList.contains("run") && !$("ask").hidden) {
+  no.style.left = Math.min(parseFloat(no.style.left), document.documentElement.clientWidth - 138) + "px";
+  no.style.top = Math.min(parseFloat(no.style.top), innerHeight - 66) + "px"; } });
+
+yes.addEventListener("click", () => {
+  $("ask").hidden = true; $("done").hidden = false; cat.dataset.mood = 3;
+  $("yay").focus({ preventScroll: true }); scrollTo(0, 0);
+  if (calm) return;
+  const colors = ["#e23a45", "#fffafa", "#ffd447", "#4a0d24"];
+  for (let i = 0; i < 44; i++) {
+    const b = document.createElement("div");
+    b.className = "bit"; b.style.left = Math.random() * 98 + "%";
+    b.style.animationDuration = 2.4 + Math.random() * 2.6 + "s"; b.style.animationDelay = Math.random() * 1.6 + "s";
+    b.innerHTML = `<svg viewBox="0 0 24 22"><path d="M12 21C-4 10 1 1 7 1c3 0 4 2 5 4 1-2 2-4 5-4 6 0 11 9-5 20z" fill="${colors[i % 4]}"/></svg>`;
+    b.onanimationend = () => b.remove();
+    document.querySelector("main").append(b);
+  }
+});
+
+$("picks").innerHTML = REPLIES.map(() => `<button aria-pressed="false"></button>`).join("");
+[...$("picks").children].forEach((b, i) => {
+  b.textContent = REPLIES[i];
+  b.onclick = () => {
+    for (const o of $("picks").children) o.setAttribute("aria-pressed", o === b);
+    $("msg").textContent = REPLIES[i];
+    $("copy").textContent = "Copy and send it to me";
+    $("note").hidden = false;
+  };
+});
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("msg").textContent); $("copy").textContent = "Copied. Now paste it in our chat"; }
+  catch { $("copy").textContent = "Couldn't copy. Send me a screenshot"; }
+};
+}
+</script>
+</body>
+</html>
